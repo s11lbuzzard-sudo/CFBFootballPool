@@ -1,0 +1,828 @@
+import React, { useState, useEffect } from 'react';
+
+// An extensive map of team names to their colors.
+// This list includes teams from all Power 5 and Group of 5 conferences.
+// You can add more teams to this list as needed!
+const teamColors = {
+  // SEC
+  'alabama': { primary: '#990000', text: '#FFFFFF' },
+  'arkansas': { primary: '#9D2235', text: '#FFFFFF' },
+  'auburn': { primary: '#03244D', text: '#F66E0F' },
+  'florida': { primary: '#0021A5', text: '#FA4616' },
+  'georgia': { primary: '#BA0C0C', text: '#FFFFFF' },
+  'kentucky': { primary: '#0033A0', text: '#FFFFFF' },
+  'lsu': { primary: '#461D7C', text: '#FDD023' },
+  'mississippi state': { primary: '#660000', text: '#FFFFFF' },
+  'missouri': { primary: '#000000', text: '#F1B800' },
+  'ole miss': { primary: '#CE1126', text: '#14213E' },
+  'south carolina': { primary: '#73000A', text: '#FFFFFF' },
+  'tennessee': { primary: '#FF8200', text: '#FFFFFF' },
+  'texas a&m': { primary: '#500000', text: '#FFFFFF' },
+  'vanderbilt': { primary: '#897750', text: '#000000' },
+
+  // Big Ten
+  'illinois': { primary: '#131F2A', text: '#F26334' },
+  'indiana': { primary: '#990000', text: '#FFFFFF' },
+  'iowa': { primary: '#FFD100', text: '#000000' },
+  'maryland': { primary: '#E03A3E', text: '#FFD700' },
+  'michigan': { primary: '#00274C', text: '#FFCB05' },
+  'michigan state': { primary: '#18453B', text: '#FFFFFF' },
+  'minnesota': { primary: '#7A0019', text: '#FFCC33' },
+  'nebraska': { primary: '#E41C38', text: '#FFFFFF' },
+  'northwestern': { primary: '#4E2A84', text: '#FFFFFF' },
+  'ohio state': { primary: '#BB0000', text: '#FFFFFF' },
+  'penn state': { primary: '#041E42', text: '#FFFFFF' },
+  'purdue': { primary: '#000000', text: '#C28E00' },
+  'rutgers': { primary: '#CC0033', text: '#FFFFFF' },
+  'wisconsin': { primary: '#C5050C', text: '#FFFFFF' },
+
+  // Big 12
+  'baylor': { primary: '#003015', text: '#FFD100' },
+  'byu': { primary: '#001E4C', text: '#FFFFFF' },
+  'cincinnati': { primary: '#F70000', text: '#000000' },
+  'houston': { primary: '#C8102E', text: '#FFFFFF' },
+  'iowa state': { primary: '#C8102E', text: '#FFD100' },
+  'kansas': { primary: '#0051BA', text: '#E8E8E8' },
+  'kansas state': { primary: '#632B94', text: '#FFFFFF' },
+  'oklahoma': { primary: '#841617', text: '#F4B000' },
+  'oklahoma state': { primary: '#FF6600', text: '#000000' },
+  'tcu': { primary: '#4D1979', text: '#FFFFFF' },
+  'texas': { primary: '#BF5700', text: '#333333' },
+  'texas tech': { primary: '#CC0000', text: '#000000' },
+  'ucf': { primary: '#BA9710', text: '#000000' },
+  'west virginia': { primary: '#EAAA00', text: '#002855' },
+
+  // ACC
+  'boston college': { primary: '#800000', text: '#FFCC00' },
+  'clemson': { primary: '#F56600', text: '#FFFFFF' },
+  'duke': { primary: '#0033A0', text: '#FFFFFF' },
+  'florida state': { primary: '#782F40', text: '#CEB888' },
+  'georgia tech': { primary: '#002147', text: '#FFCC00' },
+  'louisville': { primary: '#AD000C', text: '#000000' },
+  'miami (fl)': { primary: '#F4911E', text: '#000000' },
+  'north carolina': { primary: '#7BAFD4', text: '#FFFFFF' },
+  'nc state': { primary: '#CC0000', text: '#000000' },
+  'pitt': { primary: '#003C76', text: '#FFB81C' },
+  'syracuse': { primary: '#D84C00', text: '#000000' },
+  'virginia': { primary: '#232D4B', text: '#F84C1E' },
+  'virginia tech': { primary: '#660000', text: '#FF8200' },
+  'wake forest': { primary: '#000000', text: '#B88400' },
+
+  // Pac-12
+  'arizona': { primary: '#003366', text: '#CC0033' },
+  'arizona state': { primary: '#8C1935', text: '#FFC627' },
+  'california': { primary: '#003262', text: '#FDB515' },
+  'colorado': { primary: '#FFD200', text: '#000000' },
+  'oregon': { primary: '#154734', text: '#FEE100' },
+  'oregon state': { primary: '#D73F09', text: '#000000' },
+  'stanford': { primary: '#8C1935', text: '#CC0000' },
+  'ucla': { primary: '#2D6B8C', text: '#F2A900' },
+  'usc': { primary: '#990000', text: '#FFC72C' },
+  'utah': { primary: '#CC0000', text: '#FFFFFF' },
+  'washington': { primary: '#4B2E83', text: '#FFFFFF' },
+  'washington state': { primary: '#800000', text: '#FFFFFF' },
+
+  // AAC
+  'charlotte': { primary: '#006233', text: '#B58E4E' },
+  'east carolina': { primary: '#5D097A', text: '#B58E4E' },
+  'florida atlantic': { primary: '#002244', text: '#FFFFFF' },
+  'memphis': { primary: '#0033A0', text: '#FFFFFF' },
+  'navy': { primary: '#00205B', text: '#FFFFFF' },
+  'north texas': { primary: '#00833D', text: '#FFFFFF' },
+  'rice': { primary: '#003E74', text: '#FFFFFF' },
+  'smU': { primary: '#C8102E', text: '#FFFFFF' },
+  'temple': { primary: '#B93026', text: '#FFFFFF' },
+  'tulane': { primary: '#008D64', text: '#FFFFFF' },
+  'tulsa': { primary: '#002D72', text: '#FFFFFF' },
+  'uab': { primary: '#006633', text: '#FFFFFF' },
+  'usf': { primary: '#006747', text: '#FFFFFF' },
+  'utsa': { primary: '#F76900', text: '#000000' },
+
+  // Conference USA
+  'fIU': { primary: '#00215E', text: '#B58E4E' },
+  'liberty': { primary: '#990000', text: '#FFFFFF' },
+  'louisiana tech': { primary: '#0033A0', text: '#FFFFFF' },
+  'middle tennessee': { primary: '#006195', text: '#FFFFFF' },
+  'new mexico state': { primary: '#800000', text: '#FFFFFF' },
+  'sam houston state': { primary: '#CC0000', text: '#FFFFFF' },
+  'ulm': { primary: '#8C1935', text: '#FFFFFF' },
+  'western kentucky': { primary: '#B93026', text: '#FFFFFF' },
+
+  // MAC
+  'akron': { primary: '#002A5A', text: '#FFFFFF' },
+  'ball state': { primary: '#CC0000', text: '#FFFFFF' },
+  'bowling green': { primary: '#FF7D00', text: '#FFFFFF' },
+  'buffalo': { primary: '#005596', text: '#FFFFFF' },
+  'central michigan': { primary: '#990000', text: '#FFFFFF' },
+  'eastern michigan': { primary: '#006600', text: '#FFFFFF' },
+  'kent state': { primary: '#003366', text: '#FFFFFF' },
+  'miami (oh)': { primary: '#CC0000', text: '#000000' },
+  'northern illinois': { primary: '#CC0000', text: '#000000' },
+  'ohio': { primary: '#006633', text: '#FFFFFF' },
+  'toledo': { primary: '#002147', text: '#FFFFFF' },
+  'western michigan': { primary: '#660000', text: '#FFFFFF' },
+
+  // Mountain West
+  'air force': { primary: '#000000', text: '#FFFFFF' },
+  'boise state': { primary: '#0033A0', text: '#FFC627' },
+  'colorado state': { primary: '#00613E', text: '#FFC20E' },
+  'fresno state': { primary: '#D6002A', text: '#FFFFFF' },
+  'hawaii': { primary: '#006633', text: '#FFFFFF' },
+  'nevada': { primary: '#002147', text: '#FFFFFF' },
+  'new mexico': { primary: '#D8003F', text: '#FFFFFF' },
+  'san diego state': { primary: '#A60000', text: '#FFFFFF' },
+  'san jose state': { primary: '#0033A0', text: '#FFFFFF' },
+  'unlv': { primary: '#CC0000', text: '#FFFFFF' },
+  'utah state': { primary: '#002147', text: '#FFFFFF' },
+  'wyoming': { primary: '#4B2E83', text: '#FFFFFF' },
+
+  // Sun Belt
+  'appalachian state': { primary: '#000000', text: '#FFC627' },
+  'arkansas state': { primary: '#CC0000', text: '#FFFFFF' },
+  'coastal carolina': { primary: '#006666', text: '#FFFFFF' },
+  'georgia southern': { primary: '#002B4C', text: '#FFFFFF' },
+  'georgia state': { primary: '#004792', text: '#FFFFFF' },
+  'james madison': { primary: '#4C2483', text: '#FFC20E' },
+  'louisiana': { primary: '#FF0000', text: '#FFFFFF' },
+  'marshall': { primary: '#006633', text: '#FFFFFF' },
+  'old dominion': { primary: '#0033A0', text: '#FFFFFF' },
+  'south alabama': { primary: '#002147', text: '#FFFFFF' },
+  'southern miss': { primary: '#660000', text: '#FFFFFF' },
+  'texas state': { primary: '#911D32', text: '#FFFFFF' },
+  'troy': { primary: '#800000', text: '#FFFFFF' },
+};
+
+// Main App component
+const App = () => {
+  // State for the team names
+  const [team1Name, setTeam1Name] = useState('Home Team');
+  const [team2Name, setTeam2Name] = useState('Away Team');
+
+  // State for the dynamic team colors
+  const [team1Color, setTeam1Color] = useState({ primary: '#6B7280', text: '#FFFFFF' }); // Default: gray
+  const [team2Color, setTeam2Color] = useState({ primary: '#6B7280', text: '#FFFFFF' }); // Default: gray
+
+  // State for the axis numbers, now editable
+  const [xAxisNumbers, setXAxisNumbers] = useState([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const [yAxisNumbers, setYAxisNumbers] = useState([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+  // New state to track if the numbers have been randomized
+  const [numbersRandomized, setNumbersRandomized] = useState(false);
+
+  // State for the grid data. Each cell now stores an object.
+  const [poolGrid, setPoolGrid] = useState(
+    Array(10).fill(null).map(() => Array(10).fill({
+      playerName: '',
+      venmoUsername: '',
+      paid: false,
+      isClaimed: false
+    }))
+  );
+
+  // State to manage the lock status of the board
+  const [isLocked, setIsLocked] = useState(false);
+  
+  // New state to store selected squares before claiming
+  const [selectedSquares, setSelectedSquares] = useState([]);
+  
+  // State for the modal
+  const [showModal, setShowModal] = useState(false);
+  
+  // New state for admin mode
+  const [isAdminMode, setIsAdminMode] = useState(false);
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const adminPassword = 'admin'; // You can change this password
+
+  // New state for the score ticker
+  const [homeScore, setHomeScore] = useState(0);
+  const [awayScore, setAwayScore] = useState(0);
+  const [gameStatus, setGameStatus] = useState('pre-game'); // 'pre-game', 'in-progress', 'final'
+  const [loading, setLoading] = useState(false);
+  
+  // New state for quarter scores
+  const [q1Scores, setQ1Scores] = useState(null);
+  const [q2Scores, setQ2Scores] = useState(null);
+  const [q3Scores, setQ3Scores] = useState(null);
+  const [finalScores, setFinalScores] = useState(null);
+
+  // Effect hook to handle the score ticker logic
+  useEffect(() => {
+    let intervalId;
+    
+    const fetchScores = async () => {
+      setLoading(true);
+      try {
+        // Updated API URL to use HTTPS
+        const response = await fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard');
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const data = await response.json();
+        
+        // Find the game that matches the user's team names
+        const game = data.events.find(event => {
+          const competitors = event.competitions[0].competitors;
+          const homeTeam = competitors.find(comp => comp.homeAway === 'home');
+          const awayTeam = competitors.find(comp => comp.homeAway === 'away');
+          
+          // Flexible matching based on team name, mascot, or display name
+          return (homeTeam.team.displayName.toLowerCase().includes(team1Name.toLowerCase()) || homeTeam.team.name.toLowerCase().includes(team1Name.toLowerCase()) || homeTeam.team.shortDisplayName.toLowerCase().includes(team1Name.toLowerCase())) &&
+                 (awayTeam.team.displayName.toLowerCase().includes(team2Name.toLowerCase()) || awayTeam.team.name.toLowerCase().includes(team2Name.toLowerCase()) || awayTeam.team.shortDisplayName.toLowerCase().includes(team2Name.toLowerCase()));
+        });
+        
+        if (game) {
+          const homeTeam = game.competitions[0].competitors.find(comp => comp.homeAway === 'home');
+          const awayTeam = game.competitions[0].competitors.find(comp => comp.homeAway === 'away');
+          
+          const currentHomeScore = parseInt(homeTeam.score, 10);
+          const currentAwayScore = parseInt(awayTeam.score, 10);
+          
+          setHomeScore(currentHomeScore);
+          setAwayScore(currentAwayScore);
+
+          const status = game.competitions[0].status;
+          const gameState = status.type.state;
+          const currentPeriod = status.period;
+          
+          // Check for quarter-end scores
+          if (currentPeriod >= 1 && gameState === 'post' && !q1Scores) {
+              const q1ScoreHome = parseInt(status.periodQuarterScores.find(q => q.period === 1)?.homeScore, 10) || 0;
+              const q1ScoreAway = parseInt(status.periodQuarterScores.find(q => q.period === 1)?.awayScore, 10) || 0;
+              setQ1Scores({ home: q1ScoreHome, away: q1ScoreAway });
+          }
+          if (currentPeriod >= 2 && gameState === 'post' && !q2Scores) {
+              const q2ScoreHome = parseInt(status.periodQuarterScores.find(q => q.period === 2)?.homeScore, 10) || 0;
+              const q2ScoreAway = parseInt(status.periodQuarterScores.find(q => q.period === 2)?.awayScore, 10) || 0;
+              setQ2Scores({ home: q2ScoreHome, away: q2ScoreAway });
+          }
+          if (currentPeriod >= 3 && gameState === 'post' && !q3Scores) {
+              const q3ScoreHome = parseInt(status.periodQuarterScores.find(q => q.period === 3)?.homeScore, 10) || 0;
+              const q3ScoreAway = parseInt(status.periodQuarterScores.find(q => q.period === 3)?.awayScore, 10) || 0;
+              setQ3Scores({ home: q3ScoreHome, away: q3ScoreAway });
+          }
+          
+          // Update game status and lock the board based on live data
+          if (gameState === 'in') {
+            setGameStatus('in-progress');
+            setIsLocked(true);
+          } else if (gameState === 'post') {
+            setGameStatus('final');
+            setIsLocked(true);
+            setFinalScores({ home: currentHomeScore, away: currentAwayScore });
+          } else {
+            setGameStatus('pre-game');
+            setIsLocked(false);
+          }
+
+        } else {
+          // No matching game found, keep status pre-game
+          setGameStatus('pre-game');
+          setIsLocked(false);
+        }
+
+      } catch (error) {
+        console.error('Failed to fetch live scores:', error);
+        // In a real app, you might show a user-friendly error message
+      }
+      setLoading(false);
+    };
+
+    // Fetch scores immediately and then set up the interval to poll
+    fetchScores();
+    intervalId = setInterval(fetchScores, 15000); // Update every 15 seconds
+
+    // Cleanup function to clear the interval when the component unmounts
+    return () => clearInterval(intervalId);
+  }, [team1Name, team2Name, q1Scores, q2Scores, q3Scores]);
+
+  // Effect hook to handle color changes based on team names
+  useEffect(() => {
+    const findTeamColors = (teamName) => {
+      const team = teamColors[teamName.toLowerCase()];
+      return team || { primary: '#6B7280', text: '#FFFFFF' }; // Default gray if not found
+    };
+    setTeam1Color(findTeamColors(team1Name));
+    setTeam2Color(findTeamColors(team2Name));
+  }, [team1Name, team2Name]);
+
+  // Function to handle changes to the axis numbers
+  const handleAxisNumberChange = (axis, index, value) => {
+    // Only allow changes if the board is not locked
+    if (!isLocked) {
+      const parsedValue = parseInt(value);
+      if (axis === 'x') {
+        const newNumbers = [...xAxisNumbers];
+        newNumbers[index] = isNaN(parsedValue) ? '' : parsedValue;
+        setXAxisNumbers(newNumbers);
+      } else {
+        const newNumbers = [...yAxisNumbers];
+        newNumbers[index] = isNaN(parsedValue) ? '' : parsedValue;
+        setYAxisNumbers(newNumbers);
+      }
+    }
+  };
+
+  // Fisher-Yates shuffle algorithm to randomize an array
+  const shuffleArray = (array) => {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+  };
+
+  // Function to randomize the numbers on the axes
+  const handleRandomizeNumbers = () => {
+    if (isLocked && !numbersRandomized) {
+      setXAxisNumbers(shuffleArray(xAxisNumbers));
+      setYAxisNumbers(shuffleArray(yAxisNumbers));
+      setNumbersRandomized(true); // Prevent re-randomizing
+    }
+  };
+
+
+  // Function to handle cell click. A user can claim a square if it is unclaimed and the board is not locked.
+  const handleCellClick = (rowIndex, colIndex) => {
+    if (!isLocked && !poolGrid[rowIndex][colIndex].isClaimed) {
+      const newSelectedSquares = [...selectedSquares];
+      const squareIndex = newSelectedSquares.findIndex(
+        (sq) => sq.rowIndex === rowIndex && sq.colIndex === colIndex
+      );
+
+      if (squareIndex > -1) {
+        // Square is already selected, so deselect it
+        newSelectedSquares.splice(squareIndex, 1);
+      } else {
+        // Square is not selected, so select it
+        newSelectedSquares.push({ rowIndex, colIndex });
+      }
+      setSelectedSquares(newSelectedSquares);
+    }
+  };
+
+  // Function to open the claim modal
+  const handleClaimSelected = () => {
+    if (selectedSquares.length > 0) {
+      setShowModal(true);
+    }
+  };
+
+  // Function to submit the claim from the modal
+  const handleClaimSubmit = (e) => {
+    e.preventDefault();
+    const playerName = e.target.playerName.value;
+    const venmoUsername = e.target.venmoUsername.value;
+    
+    // Only require a player name, Venmo username is now optional
+    if (playerName) {
+      const newGrid = [...poolGrid];
+      selectedSquares.forEach(sq => {
+        newGrid[sq.rowIndex][sq.colIndex] = {
+          playerName,
+          venmoUsername, // Still save the username if provided
+          paid: false,
+          isClaimed: true
+        };
+      });
+      setPoolGrid(newGrid);
+      setSelectedSquares([]); // Clear selected squares after claiming
+      setShowModal(false);
+    }
+  };
+
+  // Function to manually mark a square as paid
+  const handleMarkAsPaid = (rowIndex, colIndex) => {
+    const newGrid = [...poolGrid];
+    newGrid[rowIndex][colIndex] = {
+      ...newGrid[rowIndex][colIndex],
+      paid: true,
+    };
+    setPoolGrid(newGrid);
+  };
+  
+  // Function to clear the entire grid
+  const handleClear = () => {
+    setPoolGrid(Array(10).fill(null).map(() => Array(10).fill({
+      playerName: '',
+      venmoUsername: '',
+      paid: false,
+      isClaimed: false
+    })));
+    setTeam1Name('Home Team');
+    setTeam2Name('Away Team');
+    setXAxisNumbers([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    setYAxisNumbers([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    setIsLocked(false);
+    setSelectedSquares([]);
+    setHomeScore(0);
+    setAwayScore(0);
+    setGameStatus('pre-game');
+    setQ1Scores(null);
+    setQ2Scores(null);
+    setQ3Scores(null);
+    setFinalScores(null);
+    setNumbersRandomized(false); // Reset randomization status
+  };
+
+  // Function to toggle the lock state
+  const toggleLock = () => {
+    setIsLocked(!isLocked);
+    setSelectedSquares([]);
+  };
+  
+  // Handle admin login
+  const handleAdminLogin = () => {
+    if (adminPasswordInput === adminPassword) {
+      setIsAdminMode(true);
+      setAdminPasswordInput('');
+    } else {
+      // Replaced alert with a custom message.
+      document.querySelector('.admin-login-message').innerText = 'Incorrect password. Please try again.';
+      document.querySelector('.admin-login-message').classList.remove('hidden');
+    }
+  };
+  
+  // Helper function to check if a square is a winner
+  const isWinningSquare = (rowIndex, colIndex, scores) => {
+      if (!scores) return false;
+      const homeLastDigit = scores.home % 10;
+      const awayLastDigit = scores.away % 10;
+      return xAxisNumbers[colIndex] === homeLastDigit && yAxisNumbers[rowIndex] === awayLastDigit;
+  };
+
+  // Helper function to check if a square is a reverse winner
+  const isReverseWinningSquare = (rowIndex, colIndex, scores) => {
+      // It's a reverse winner if the numbers are the opposite of the winning numbers
+      if (!scores) return false;
+      const homeLastDigit = scores.home % 10;
+      const awayLastDigit = scores.away % 10;
+      // Also, make sure it's not the same as the regular winning square to avoid coloring issues
+      if (homeLastDigit === awayLastDigit) return false;
+      return xAxisNumbers[colIndex] === awayLastDigit && yAxisNumbers[rowIndex] === homeLastDigit;
+  };
+  
+  // Helper function to get the Tailwind class for cell color and cursor
+  const getCellClasses = (rowIndex, colIndex, cell) => {
+    let classes = 'w-12 h-12 p-1 border-b border-r border-black transition-all duration-200';
+    
+    // Check for winning squares (main winner first)
+    if (isWinningSquare(rowIndex, colIndex, finalScores)) {
+        classes += ' bg-purple-500 text-white font-bold shadow-lg';
+    } else if (isReverseWinningSquare(rowIndex, colIndex, finalScores)) {
+        classes += ' bg-gray-400 text-white font-bold shadow-lg';
+    } else if (isWinningSquare(rowIndex, colIndex, q3Scores)) {
+        classes += ' bg-blue-500 text-white font-bold shadow-lg';
+    } else if (isWinningSquare(rowIndex, colIndex, q2Scores)) {
+        classes += ' bg-teal-500 text-white font-bold shadow-lg';
+    } else if (isWinningSquare(rowIndex, colIndex, q1Scores)) {
+        classes += ' bg-amber-500 text-white font-bold shadow-lg';
+    } else if (cell.paid) {
+      classes += ' bg-green-200'; // Paid and claimed
+    } else if (cell.isClaimed) {
+      classes += ' bg-yellow-100'; // Claimed but not paid
+    } else {
+      classes += ' bg-white'; // Unclaimed
+    }
+    
+    // Add blue border if the square is selected
+    const isSelected = selectedSquares.some(
+      (sq) => sq.rowIndex === rowIndex && sq.colIndex === colIndex
+    );
+    if (isSelected) {
+      classes += ' ring-2 ring-blue-500 ring-offset-2';
+    }
+
+    // A user can click a square if it's not locked and not claimed.
+    if (!isLocked && !cell.isClaimed) {
+      classes += ' cursor-pointer hover:bg-gray-200';
+    } else {
+      classes += ' cursor-default';
+    }
+    return classes;
+  };
+
+  return (
+    <div className="flex flex-col items-center justify-center p-4 bg-gray-100 min-h-screen font-sans">
+      <div className="w-full max-w-4xl p-6 bg-white rounded-xl shadow-lg">
+        {/* Title and instructions */}
+        <h1 className="text-3xl font-bold text-center mb-6 text-gray-800">Football Pool</h1>
+
+        {/* Admin Login Section */}
+        {!isAdminMode && (
+          <div className="flex flex-col items-center mb-6">
+            <p className="text-center text-gray-600 mb-2">To set up the board, please log in.</p>
+            <div className="flex space-x-2">
+              <input
+                type="password"
+                placeholder="Admin password"
+                value={adminPasswordInput}
+                onChange={(e) => setAdminPasswordInput(e.target.value)}
+                className="p-2 border border-gray-300 rounded-lg text-sm"
+              />
+              <button
+                onClick={handleAdminLogin}
+                className="px-4 py-2 bg-gray-500 text-white font-bold rounded-lg shadow-md hover:bg-gray-600 transition-colors duration-200"
+              >
+                Log In
+              </button>
+            </div>
+            <p className="admin-login-message mt-2 text-sm text-red-500 hidden"></p>
+          </div>
+        )}
+
+        {/* Admin controls - shown only in admin mode */}
+        {isAdminMode && (
+          <>
+            <p className="text-center text-gray-600 mb-6">
+              Enter team names and numbers below. Use the buttons to lock the board or enable claim mode.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-8 mb-6">
+              <div className="flex flex-col items-center w-full sm:w-1/2">
+                <label className="text-sm font-semibold text-gray-700 mb-1">X-Axis (Top)</label>
+                <input
+                  type="text"
+                  value={team1Name}
+                  onChange={(e) => setTeam1Name(e.target.value)}
+                  className={`w-full p-2 border border-gray-300 rounded-lg text-center font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isLocked ? 'bg-gray-200 cursor-not-allowed' : ''}`}
+                  disabled={isLocked}
+                />
+              </div>
+              <div className="flex flex-col items-center w-full sm:w-1/2">
+                <label className="text-sm font-semibold text-gray-700 mb-1">Y-Axis (Left)</label>
+                <input
+                  type="text"
+                  value={team2Name}
+                  onChange={(e) => setTeam2Name(e.target.value)}
+                  className={`w-full p-2 border border-gray-300 rounded-lg text-center font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isLocked ? 'bg-gray-200 cursor-not-allowed' : ''}`}
+                  disabled={isLocked}
+                />
+              </div>
+            </div>
+            
+            {/* Buttons to control the board */}
+            <div className="flex flex-wrap justify-center gap-4 mb-6">
+              <button
+                onClick={toggleLock}
+                className={`px-6 py-2 font-bold rounded-lg shadow-md transition-colors duration-200 ${isLocked ? 'bg-green-500 text-white hover:bg-green-600' : 'bg-yellow-500 text-gray-800 hover:bg-yellow-600'}`}
+              >
+                {isLocked ? 'Board Locked' : 'Lock Board'}
+              </button>
+              <button
+                onClick={handleClear}
+                className="px-6 py-2 bg-red-500 text-white font-bold rounded-lg shadow-md hover:bg-red-600 transition-colors duration-200"
+              >
+                Clear Pool
+              </button>
+              <button
+                onClick={handleRandomizeNumbers}
+                disabled={!isLocked || numbersRandomized}
+                className={`px-6 py-2 font-bold rounded-lg shadow-md transition-colors duration-200 ${!isLocked || numbersRandomized ? 'bg-gray-400 text-white cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+              >
+                Randomize Numbers
+              </button>
+            </div>
+          </>
+        )}
+        
+        {/* Score Ticker - always visible */}
+        <div className="flex justify-between items-center w-full max-w-lg mx-auto bg-gray-200 rounded-lg p-4 mb-6 shadow-inner">
+          <div className="flex flex-col items-center">
+            <span className="text-xl font-bold" style={{ color: team1Color.primary }}>{team1Name}</span>
+            <span className="text-4xl font-extrabold" style={{ color: team1Color.primary }}>{homeScore}</span>
+          </div>
+          <span className="text-3xl font-bold">vs</span>
+          <div className="flex flex-col items-center">
+            <span className="text-xl font-bold" style={{ color: team2Color.primary }}>{team2Name}</span>
+            <span className="text-4xl font-extrabold" style={{ color: team2Color.primary }}>{awayScore}</span>
+          </div>
+        </div>
+        
+        {/* Claiming and Status Section - always visible */}
+        <div className="flex flex-col items-center gap-4 mb-6">
+          {!isLocked && (
+            <p className="text-center text-red-500 font-bold">
+              Click a blank square to select it!
+            </p>
+          )}
+          {loading && (
+             <p className="text-center text-gray-500 font-bold">
+              Finding game...
+            </p>
+          )}
+          {gameStatus === 'in-progress' && (
+            <p className="text-center text-green-500 font-bold">
+              Board is locked. Game in progress!
+            </p>
+          )}
+          {gameStatus === 'final' && (
+            <p className="text-center text-purple-600 font-bold text-xl">
+              Final Score: {homeScore} - {awayScore}
+            </p>
+          )}
+          {selectedSquares.length > 0 && (
+            <button
+              onClick={handleClaimSelected}
+              className="px-6 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md hover:bg-blue-600 transition-colors duration-200"
+            >
+              Claim {selectedSquares.length} Square(s)
+            </button>
+          )}
+          
+          {/* Winner announcements for each quarter */}
+          {q1Scores && (
+            <p className="text-center text-sm text-gray-600 mt-2">
+              **Q1 Winner**: Home {q1Scores.home} / Away {q1Scores.away}
+            </p>
+          )}
+          {q2Scores && (
+            <p className="text-center text-sm text-gray-600 mt-2">
+              **Halftime Winner**: Home {q2Scores.home} / Away {q2Scores.away}
+            </p>
+          )}
+          {q3Scores && (
+            <p className="text-center text-sm text-gray-600 mt-2">
+              **Q3 Winner**: Home {q3Scores.home} / Away {q3Scores.away}
+            </p>
+          )}
+          {finalScores && (
+            <>
+              <p className="text-center text-sm text-gray-600 mt-2">
+                **Final Winner**: Home {finalScores.home} / Away {finalScores.away}
+              </p>
+              <p className="text-center text-sm text-gray-600">
+                **Final Reverse Winner**: Home {finalScores.away} / Away {finalScores.home}
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* The main football pool grid */}
+        <div className="overflow-x-auto">
+          <table className="w-full table-auto border-collapse border border-black">
+            <thead>
+              <tr>
+                <th colSpan="2" rowSpan="2" className="w-10 h-12 border-r border-b border-black bg-gray-200"></th>
+                <th colSpan="10" className="p-2 text-center text-xl font-bold border-b border-black text-white" style={{ backgroundColor: team1Color.primary }}>
+                  {team1Name}
+                </th>
+              </tr>
+              <tr>
+                {xAxisNumbers.map((num, index) => (
+                  <th key={`x-axis-${index}`} className="w-12 h-12 text-center font-bold text-lg border-b border-black border-r" style={{ backgroundColor: team1Color.primary, color: team1Color.text }}>
+                    {isAdminMode ? (
+                      <input
+                        type="text"
+                        value={num}
+                        onChange={(e) => handleAxisNumberChange('x', index, e.target.value)}
+                        className={`w-full h-full text-center text-lg font-bold bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 ${isLocked ? 'cursor-not-allowed' : ''}`}
+                        disabled={isLocked || numbersRandomized} // Numbers can't be changed after randomization
+                      />
+                    ) : (
+                      <span>{num}</span>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {poolGrid.map((row, rowIndex) => (
+                <tr key={`row-${rowIndex}`}>
+                  {rowIndex === 0 && (
+                    <td rowSpan="10" className="w-10 p-2 text-center align-middle font-bold text-xl border-r border-b border-black" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', backgroundColor: team2Color.primary, color: team2Color.text }}>
+                      {team2Name}
+                    </td>
+                  )}
+                  <td className="w-12 h-12 text-center font-bold text-lg border-b border-r border-black" style={{ backgroundColor: team2Color.primary, color: team2Color.text }}>
+                    {isAdminMode ? (
+                      <input
+                        type="text"
+                        value={yAxisNumbers[rowIndex]}
+                        onChange={(e) => handleAxisNumberChange('y', rowIndex, e.target.value)}
+                        className={`w-full h-full text-center text-lg font-bold bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 ${isLocked ? 'cursor-not-allowed' : ''}`}
+                        disabled={isLocked || numbersRandomized} // Numbers can't be changed after randomization
+                      />
+                    ) : (
+                      <span>{yAxisNumbers[rowIndex]}</span>
+                    )}
+                  </td>
+                  {row.map((cell, colIndex) => (
+                    <td 
+                      key={`cell-${rowIndex}-${colIndex}`} 
+                      className={getCellClasses(rowIndex, colIndex, cell)}
+                      onClick={() => handleCellClick(rowIndex, colIndex)}
+                    >
+                      {cell.isClaimed ? (
+                        <div className="flex flex-col h-full justify-center items-center text-center text-sm font-semibold text-gray-700">
+                          <span>{cell.playerName}</span>
+                          {isAdminMode && !cell.paid && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); handleMarkAsPaid(rowIndex, colIndex); }}
+                              className="mt-1 px-2 py-1 bg-green-500 text-white text-xs rounded-full hover:bg-green-600"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="w-full h-full text-center text-sm focus:outline-none bg-transparent" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      {/* Modal for claiming the selected squares */}
+      {showModal && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full">
+            <h2 className="text-2xl font-bold mb-4 text-center text-gray-800">Claim {selectedSquares.length} Square(s)</h2>
+            <p className="text-gray-600 text-center mb-4">
+              Total cost: ${selectedSquares.length * 10}.
+            </p>
+            <form onSubmit={handleClaimSubmit}>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="playerName">
+                  Your Name<span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="playerName"
+                  name="playerName"
+                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  required
+                />
+              </div>
+              <div className="mb-6">
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="venmoUsername">
+                  Your Venmo Username (Optional)
+                </label>
+                <input
+                  type="text"
+                  id="venmoUsername"
+                  name="venmoUsername"
+                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                />
+              </div>
+              <div className="flex flex-col gap-4">
+                <button
+                  type="submit"
+                  className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-colors duration-200"
+                >
+                  Confirm Claim
+                </button>
+                <a
+                  href={`https://venmo.com/${encodeURIComponent('Lewis-Buzzard')}?txn=pay&amount=${selectedSquares.length * 10}&note=${encodeURIComponent(`Football Pool Squares - ${selectedSquares.length} squares`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-center bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-colors duration-200"
+                  onClick={(e) => {
+                    const venmoAppUrl = `venmo://paycharge?recipients=Lewis-Buzzard&amount=${selectedSquares.length * 10}&note=${encodeURIComponent(`Football Pool Squares - ${selectedSquares.length} squares`)}`;
+                    window.location.href = venmoAppUrl;
+                    
+                    // Set a timeout to redirect to the web version if the app doesn't open
+                    setTimeout(() => {
+                      // Check if the user is still on the same page.
+                      // If so, the app link likely failed.
+                      if (!document.hidden) {
+                        window.open(`https://venmo.com/${encodeURIComponent('Lewis-Buzzard')}?txn=pay&amount=${selectedSquares.length * 10}&note=${encodeURIComponent(`Football Pool Squares - ${selectedSquares.length} squares`)}`, '_blank');
+                      }
+                    }, 2000); // 2 second delay
+                  }}
+                >
+                  Pay with Venmo (${selectedSquares.length * 10})
+                </a>
+              </div>
+              
+              <div className="mt-6 border-t pt-6 border-gray-200">
+                <h3 className="text-xl font-bold mb-2 text-center text-gray-700">Other Payment Methods</h3>
+                <p className="text-sm text-gray-600 mb-2">
+                  You can also pay via Zelle or Apple Pay outside of the app. Please send the total amount to the following contact:
+                </p>
+                <ul className="list-disc list-inside space-y-1 text-sm text-gray-800">
+                  <li>**Zelle**: Lewis Buzzard at 614-394-2851</li>
+                  <li>**Apple Pay**: Lewis Buzzard at 614-394-2851</li>
+                </ul>
+              </div>
+              <div className="flex justify-center mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-colors duration-200"
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
